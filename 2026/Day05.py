@@ -1,5 +1,5 @@
 import re
-from itertools import permutations, product, combinations_with_replacement
+from itertools import product
 from math import floor
 from typing import Callable, List, Set
 
@@ -40,7 +40,7 @@ def part_1():
             for button_function in button_functions:
                 display = button_function(display)
 
-            print(f"{buttons_pressed}: 0 -> {display}")
+            # print(f"{buttons_pressed}: 0 -> {display}")
             numbers_reached.add(int(display))
 
         total_sum = 0
@@ -49,29 +49,30 @@ def part_1():
         print(total_sum)
 
 
-
-def press_all_buttons(button_functions: List[Callable[[str], str]], current_display: str, displays_already_seen: Set[str]) -> None:
-    all_seen = set(displays_already_seen)
-    for button_function in button_functions:
-        new_display = button_function(current_display)
-
-        if len(new_display) <= 4 and new_display not in all_seen:
-            print(new_display)
-            all_seen.add(new_display)
-            press_all_buttons(button_functions, new_display, all_seen)
+def press_all_buttons(buttons_functions: List[Callable[[str], str]], to_visit: Set[str], already_visited: Set[str]) -> None:
+    while len(to_visit) > 0:
+        next = to_visit.pop()
+        next_displays = set(filter(lambda x: len(x) <= 4 and x not in already_visited, [button_function(next) for button_function in buttons_functions]))
+        to_visit.update(next_displays)
+        already_visited.add(next)
 
 
 def part_2():
+    import sys
+    sys.setrecursionlimit(3000)
+
     with (open('resources/05.txt') as file):
         commands = file.readline().split(" ")
         button_functions = [parser(command) for command in commands]
-        displays_seen = set()
-        press_all_buttons(button_functions, "0", displays_seen)
+        already_visited = set()
+        to_visit = set()
+        to_visit.add("0")
+        press_all_buttons(button_functions, to_visit, already_visited)
 
         total_sum = 0
-        for number in displays_seen:
+        for number in already_visited:
             total_sum += int(number)
         print(total_sum)
 
-# part_1()
+part_1()
 part_2()
